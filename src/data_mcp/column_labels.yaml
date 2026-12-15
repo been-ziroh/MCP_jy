@@ -8,8 +8,8 @@ common:
   status: 상태
   period: 기간
   total: 건수
-  customer_id: 고객사 ID
-  center_id: 센터 ID
+  customer_id: 고객 ID
+  center_id: 매장 ID
   created_at: 생성 일시
 
 tools:

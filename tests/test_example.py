@@ -45,8 +45,8 @@ def test_axes_pick_list_or_counts():
 def test_workbook_hides_ids_and_maps_codes():
     columns = [{"name": "order_id", "label": "주문 ID"}, {"name": "order_no", "label": "주문 번호"},
                {"name": "status", "label": "상태"}]
-    result = export.Result("orders", {"customer_ids": [1]}, [{"key": "customer_ids", "label": "고객사", "value": [1]}],
+    result = export.Result("orders", {"customer_ids": [1]}, [{"key": "customer_ids", "label": "고객", "value": [1]}],
                            columns, [[1, "A-1", "SHIPPED"]])
     built = export.build(result, None, "주문")
     assert built.filename.startswith("주문_") and built.filename.endswith(".xlsx")
-    assert built.rows == 1 and built.conditions == "고객사 1"
+    assert built.rows == 1 and built.conditions == "고객 1"

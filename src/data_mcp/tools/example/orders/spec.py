@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import ClassVar, Literal
+from zoneinfo import ZoneInfo
 
 from pydantic import Field
 
@@ -41,8 +42,8 @@ class OrderParams(FactAxes, ScopedParams):
     fact: ClassVar[Fact] = ORDERS
     scope_fields = ("customer_ids", "center_ids", "created_from", "created_to")
 
-    customer_ids: list[int] | None = Field(default=None, min_length=1, description="고객사 ID 목록")
-    center_ids: list[int] | None = Field(default=None, min_length=1, description="센터 ID 목록")
+    customer_ids: list[int] | None = Field(default=None, min_length=1, description="고객 ID 목록")
+    center_ids: list[int] | None = Field(default=None, min_length=1, description="매장 ID 목록")
     statuses: list[OrderStatus] | None = Field(
         default=None, min_length=1, description="주문 상태: CREATED(접수) / SHIPPED(출고) / CANCELED(취소)")
     created_from: date | None = Field(default=None, description="생성일 시작(KST, 포함)")
@@ -55,7 +56,7 @@ class OrderParams(FactAxes, ScopedParams):
     def date_range(self) -> Period | None:
         if self.created_from is None:
             return None
-        return Period("created_from", "created_to", self.created_from, self.created_to or date.today(), max_days=93)
+        return Period("created_from", "created_to", self.created_from, self.created_to or datetime.now(ZoneInfo("Asia/Seoul")).date(), max_days=93)
 
 
 SPEC = ToolSpec(
@@ -64,10 +65,10 @@ SPEC = ToolSpec(
     kind="fact",
     screen="주문 > 주문 목록",
     grain="group_by=['order']면 주문 1건(목록), 아니면 고른 축 묶음 1개(축이 없으면 전체 1행)",
-    description="주문 목록 화면과 같은 조건의 주문. 목록은 주문 1건 1행, 건수·금액은 고른 축으로 나눈다. 기간 기준을 말하지 않으면 생성일.",
-    use_for=("이번 달 주문 목록", "고객사별 주문 건수", "일별 주문 금액 합계"),
+    description="가상 쇼핑몰 주문 데이터. 취소 주문도 포함하며 statuses로 상태를 제한한다. 목록은 주문 1건 1행, 건수·금액은 고른 축으로 나눈다. 기간 기준을 말하지 않으면 생성일.",
+    use_for=("이번 달 주문 목록", "고객별 주문 건수", "일별 주문 금액 합계"),
     not_for=(),
-    coverage=["주문 목록, 고객사·센터·상태·일/월별 주문 건수·금액"],
+    coverage=["주문 목록, 고객·매장·상태·일/월별 주문 건수·금액"],
     not_covered=["주문 생성·수정", "개인정보(수령인 이름·주소·연락처)"],
     example_params={"customer_ids": [1], "created_from": "2026-01-01", "created_to": "2026-01-31"},
     output_notes={

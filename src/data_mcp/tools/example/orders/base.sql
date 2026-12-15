@@ -1,28 +1,20 @@
--- example · 주문 사실 base — 1행 = 주문 1건
---
--- 실제 SQL은 공개하지 않고 주석으로 대체합니다. 실제 툴에서는 이 자리에
--- 운영 화면 목록과 같은 FROM / JOIN / WHERE 를 그대로 옮겨 둡니다.
---
---   SELECT  주문 ID, 주문 번호, 고객사 ID, 센터 ID, 상태, 금액, 생성 일시
---   FROM    주문 테이블 (+ 필요한 마스터 테이블 LEFT JOIN)
---   WHERE   화면의 기본 조건 (삭제 제외 등)
---     AND   (customer_ids 가 없거나 고객사 ID 가 그 안에)
---     AND   (center_ids   가 없거나 센터 ID   가 그 안에)
---     AND   (statuses     가 없거나 상태      가 그 안에)
---     AND   생성 일시가 [created_from 00:00 KST, created_to + 1일 00:00 KST) 안
---
--- 값은 모두 이름 바인딩으로만 들어가고(주석 안에도 바인딩 표기를 쓰지 않는다 — 드라이버가 치환한다), 집계(건수·합계)와 GROUP BY 는
--- data_mcp.facts 가 이 base 바깥에 조립합니다.
---
--- 아래는 서버가 뜨고 툴 설명·조립을 확인할 수 있도록 둔 자리표시자입니다(항상 0행).
+-- Independent synthetic shop dataset. One row represents one order.
+-- All values use named parameters. Dates include both endpoints in Asia/Seoul.
 SELECT
-    NULL::bigint      AS order_id,
-    NULL::text        AS order_no,
-    NULL::int         AS customer_id,
-    NULL::int         AS center_id,
-    NULL::text        AS status,
-    NULL::numeric     AS amount,
-    NULL::timestamptz AS created_at
-WHERE %(customer_ids)s::int[] IS NULL OR %(center_ids)s::int[] IS NULL
-   OR %(statuses)s::text[] IS NULL OR %(created_from)s::date IS NULL OR %(created_to)s::date IS NULL
-   OR false
+    o.order_id,
+    o.order_no,
+    o.customer_id,
+    o.center_id,
+    o.status,
+    o.amount,
+    o.created_at
+FROM public.demo_orders AS o
+WHERE (%(customer_ids)s::int[] IS NULL OR o.customer_id = ANY(%(customer_ids)s::int[]))
+  AND (%(center_ids)s::int[] IS NULL OR o.center_id = ANY(%(center_ids)s::int[]))
+  AND (%(statuses)s::text[] IS NULL OR o.status = ANY(%(statuses)s::text[]))
+  AND (%(created_from)s::date IS NULL
+       OR o.created_at >= (%(created_from)s::date::timestamp AT TIME ZONE 'Asia/Seoul'))
+  AND (%(created_from)s::date IS NULL
+       OR o.created_at < ((COALESCE(%(created_to)s::date,
+           (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Seoul')::date) + 1)::timestamp
+           AT TIME ZONE 'Asia/Seoul'))

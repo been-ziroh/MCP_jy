@@ -268,7 +268,7 @@ def _iso(value: Any) -> Any:
 
 
 def field_label(model: type[BaseModel], name: str) -> str:
-    """Short Korean label of a params field from its description: '고객사 auth ID 목록. …' → '고객사'."""
+    """Short Korean label of a params field from its description: '고객 auth ID 목록. …' → '고객'."""
     text = re.split(r"[(:.—]", model.model_fields[name].description or name)[0].strip()
     text = re.sub(r"\s*(시작|끝)$", "", text)
     text = re.sub(r"\s*(auth ID 목록|ID 목록|목록)$", "", text)

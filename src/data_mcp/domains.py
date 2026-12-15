@@ -4,5 +4,5 @@ names its area in `_meta.domain`) so a client can route a request to a few areas
 from __future__ import annotations
 
 DOMAINS: dict[str, str] = {
-    "example": "예시 — 주문 목록·주문 건수·금액(고객사·센터·상태·일/월별)",
+    "example": "예시 — 주문 목록·주문 건수·금액(고객·매장·상태·일/월별)",
 }

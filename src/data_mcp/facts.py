@@ -24,7 +24,7 @@ Col = tuple[str, str]  # (SQL expression, output alias)
 
 # group_by axis names → words for the applied conditions ('1행 단위 SKU × 월').
 AXIS_LABELS = {
-    "day": "일", "month": "월", "customer": "고객사", "center": "센터", "order": "주문", "status": "상태",
+    "day": "일", "month": "월", "customer": "고객", "center": "매장", "order": "주문", "status": "상태",
     "created_day": "생성일(일)", "created_month": "생성일(월)",
 }
 

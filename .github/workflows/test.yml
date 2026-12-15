@@ -1,0 +1,28 @@
+name: Test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - run: uv run --locked --extra test pytest -q
+      - run: docker compose up --build --wait
+      - run: uv run --locked python examples/client.py --output demo.xlsx
+      - name: Check monthly totals and KST boundaries
+        run: |
+          uv run --locked python - <<'PY'
+          from openpyxl import load_workbook
+          result = load_workbook("demo.xlsx")
+          assert list(result.worksheets[0].values)[1:] == [
+              ("2026-01", 3, 60000),
+              ("2026-02", 3, 90000),
+              ("2026-03", 3, 120000),
+          ]
+          PY
+      - if: always()
+        run: docker compose down

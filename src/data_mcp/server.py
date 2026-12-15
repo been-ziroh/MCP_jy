@@ -313,7 +313,7 @@ def _timeout_message(spec: ToolSpec, params: Any, period: Period | None) -> str:
     fields = spec.query.params_model.model_fields
     narrow = []
     if "customer_ids" in fields and not getattr(params, "customer_ids", None):
-        narrow.append("고객사 지정(지금은 고객사 없이 조회)")
+        narrow.append("고객 지정(지금은 고객 없이 조회)")
     if period is not None:
         narrow.append(f"기간 줄이기(지금 {(period.end - period.start).days + 1}일)")
     return ("쿼리가 제한 시간 안에 끝나지 않았습니다. 사용자에게 범위를 좁혀 달라고 묻는다"
