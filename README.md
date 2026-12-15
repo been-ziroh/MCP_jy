@@ -17,6 +17,7 @@
 | 데이터가 LLM을 거치지 않음 | 결과 행은 엑셀 파일로 전달한다. LLM은 요약과 앞 20행만 본다 |
 | 역할 분리 | 에이전트(클라이언트)는 요청 해석·판단, MCP 서버는 검증·실행·엑셀 생성만 한다 |
 | 안전한 운영 | 읽기 전용 세션, 쿼리 시간·행 수·기간 상한, 상한을 넘으면 나눠 조회하지 않고 좁혀 달라고 한다 |
+| 실행 전에 막기 | 등록된 모든 SQL을 테스트가 정적으로 검사한다(SELECT 하나, `SELECT *`·금지 컬럼·이름 없는 바인딩 금지) |
 
 ## 구조
 
@@ -41,6 +42,7 @@ MCP 서버
 | `server.py` | MCP 툴·리소스, 기간 상한, 오류 메시지, 미리보기 |
 | `export.py` · `output/` | 엑셀 생성과 시트 정책(`sheet_policy.yaml`) |
 | `http_app.py` | HTTP 전송(`/mcp` · `/healthz` · `/readyz`), 루프백 밖에서는 Bearer 토큰 필수 |
+| `ratelimit.py` | 클라이언트별 툴 호출 제한(GCRA) |
 | `tools/<영역>/<툴>/` | `spec.py` + `query.sql`(fact 툴은 `base.sql`) |
 
 ## fact 툴
@@ -71,6 +73,17 @@ SELECT ... FROM g ORDER BY <축 키> LIMIT %(_row_limit)s
 | 4. MCP가 제품 | 호출마다 엑셀을 직접 반환(상태 없음), 기간 자동 분할 제거, Docker 온프렘, 응답 시간 로그 |
 | 5. 정리 | 보조 툴 축소, 툴 설명 간소화, 근거 없는 프롬프트·가드 제거 |
 
+## 운영 설정
+
+| 환경변수 | 하는 일 |
+|---|---|
+| `DATA_MCP_DB_HOST` · `_PORT` · `_USER` · `_PASSWORD` · `_NAME` | 읽기 전용 DB 접속 정보 |
+| `DATA_MCP_TOKEN` | 루프백이 아닌 주소로 열 때 필수인 Bearer 토큰 |
+| `DATA_MCP_RATE_LIMIT` | 클라이언트(주소)별 툴 호출 제한. `10:3`이면 평균 10초에 1회, 연속 최대 3회. 넘으면 HTTP 429와 `Retry-After`를 돌려준다. 툴 목록 조회 같은 호출은 세지 않는다 |
+| `DATA_MCP_DISABLED_TOOLS` | 재배포 없이 끌 툴 이름(쉼표 구분). 꺼진 툴은 목록에서 빠진다. 없는 이름이면 서버가 시작하지 않는다(오타로 툴이 켜진 채 남지 않게) |
+
+호출 제한이 필요한 이유: DB별 동시 실행 상한은 호출을 줄 세울 뿐 모두 실행하기 때문에, 반복 호출하는 클라이언트 하나가 DB를 계속 붙잡을 수 있습니다.
+
 ## 실행
 
 ```bash
@@ -89,7 +102,9 @@ claude mcp add --transport http data-mcp http://<서버>:8010/mcp/ --header "Aut
 
 ## 툴 추가
 
+조사부터 확인까지 순서는 [`docs/new-tool-checklist.md`](docs/new-tool-checklist.md)에 있습니다.
+
 1. `src/data_mcp/tools/<영역>/<툴>/`에 `spec.py`와 `query.sql`(fact 툴은 `base.sql`)을 만든다.
 2. 쿼리는 운영 화면의 조건을 그대로 옮기고, 값은 `%(name)s`로만 받는다.
-3. `tools/__init__.py`의 `TOOLS`에 추가한다.
-4. `uv run data-mcp-explain <툴> --params '{...}'`로 실행 계획을 확인한다(EXPLAIN만 실행).
+3. `tools/__init__.py`의 `ALL_TOOLS`에 추가한다.
+4. `uv run pytest -q`로 SQL 가드를 통과시키고, `uv run data-mcp-explain <툴> --params '{...}'`로 실행 계획을 확인한다(EXPLAIN만 실행).

@@ -6,12 +6,12 @@
 --   SELECT  주문 ID, 주문 번호, 고객사 ID, 센터 ID, 상태, 금액, 생성 일시
 --   FROM    주문 테이블 (+ 필요한 마스터 테이블 LEFT JOIN)
 --   WHERE   화면의 기본 조건 (삭제 제외 등)
---     AND   (%(customer_ids)s 가 NULL 이거나 고객사 ID = ANY(%(customer_ids)s))
---     AND   (%(center_ids)s   가 NULL 이거나 센터 ID   = ANY(%(center_ids)s))
---     AND   (%(statuses)s     가 NULL 이거나 상태      = ANY(%(statuses)s))
+--     AND   (customer_ids 가 없거나 고객사 ID 가 그 안에)
+--     AND   (center_ids   가 없거나 센터 ID   가 그 안에)
+--     AND   (statuses     가 없거나 상태      가 그 안에)
 --     AND   생성 일시가 [created_from 00:00 KST, created_to + 1일 00:00 KST) 안
 --
--- 값은 모두 %(name)s 바인딩으로만 들어가고, 집계(건수·합계)와 GROUP BY 는
+-- 값은 모두 이름 바인딩으로만 들어가고(주석 안에도 바인딩 표기를 쓰지 않는다 — 드라이버가 치환한다), 집계(건수·합계)와 GROUP BY 는
 -- data_mcp.facts 가 이 base 바깥에 조립합니다.
 --
 -- 아래는 서버가 뜨고 툴 설명·조립을 확인할 수 있도록 둔 자리표시자입니다(항상 0행).
