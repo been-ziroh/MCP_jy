@@ -1,0 +1,23 @@
+# 엑셀 시트 정책 — 어떤 컬럼을 사용자에게 내지 않고, 어떤 코드값을 한글로 바꾸는지(values는 모든 툴, tool_values는
+# 그 툴에서만). 툴 결과(MCP)는 그대로 두고 엑셀을 만들 때만 적용한다. 사용자가 컬럼을 직접 지정해도 같다.
+
+hidden:
+  # 이 이름으로 끝나는 컬럼은 내부 ID — 숨긴다
+  suffix: _id
+  # 그 밖에 숨기는 내부 코드
+  columns: [id]
+  # _id로 끝나지만 업무에서 쓰는 번호 — 숨기지 않는다
+  business_numbers: []
+  # 목록 자신의 id가 그 목록의 유일한 번호인 툴 — id를 남긴다
+  record_number_tools: []
+  # 그 툴에서만 업무 번호인 _id 컬럼
+  tool_business_numbers: {}
+
+values: {}
+
+tool_values:
+  orders:
+    status:
+      CREATED: 접수
+      SHIPPED: 출고
+      CANCELED: 취소

@@ -1,0 +1,20 @@
+# 결과 컬럼의 한글 이름표. 서버가 결과의 컬럼마다 label로 붙여 보낸다(엑셀 머리글 등).
+#   common: 모든 툴에 공통으로 쓰는 이름표
+#   tools:  툴별로 뜻이 다른 일반 이름(id, name, status 등)을 덮어쓰는 이름표
+# 없는 컬럼은 원래 이름 그대로 나간다.
+
+common:
+  id: ID
+  status: 상태
+  period: 기간
+  total: 건수
+  customer_id: 고객사 ID
+  center_id: 센터 ID
+  created_at: 생성 일시
+
+tools:
+  orders:
+    order_id: 주문 ID
+    order_no: 주문 번호
+    amount: 금액
+    amount_sum: 금액 합계
